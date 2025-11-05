@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Participe da Pesquisa de Experiência do TikTok e ganhe recompensas">
+    <title>Pesquisa TikTok - Ganhe Recompensas</title>
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+        #app-container { display: flex; flex-direction: column; }
+        .primary-btn { background: linear-gradient(90deg, #25F4EE 0%, #F122C8 100%); color: white; font-weight: 600; padding: 0.8rem 1rem; border-radius: 0.5rem; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px 0 rgba(0, 0, 0, 0.1); }
+        .primary-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px 0 rgba(0, 0, 0, 0.15); }
+        .primary-btn:disabled { background: #d1d5db; cursor: not-allowed; box-shadow: none; transform: none; }
+        .secondary-btn { background-color: #e5e7eb; color: #374151; font-weight: 600; padding: 0.8rem 1rem; border-radius: 0.5rem; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; border: 1px solid #d1d5db; }
+        .secondary-btn:hover { background-color: #d1d5db; }
+        .security-badge { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; border: 1px solid #e5e7eb; border-radius: 9999px; background-color: white; }
+        .progress-bar { width: 60%; background-color: #e5e7eb; border-radius: 9999px; height: 8px; overflow: hidden; }
+        .progress-bar-inner { height: 100%; width: 0; background: linear-gradient(90deg, #25F4EE 0%, #F122C8 100%); border-radius: 9999px; transition: width 0.5s ease-in-out; }
+        .option-btn { width: 100%; text-align: left; padding: 0.75rem 1rem; border: 2px solid #e5e7eb; border-radius: 0.5rem; font-weight: 500; transition: all 0.2s ease; }
+        .option-btn:hover { border-color: #25F4EE; background-color: #f0fdfa; }
+        .option-btn.selected { border-color: #14b8a6; background-color: #ccfbf1; color: #0f766e; font-weight: 600; }
+        .option-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+        #reward-popup { transition: opacity 0.3s ease; }
+        #reward-popup.hidden { opacity: 0; pointer-events: none; }
+        .reward-content { background: linear-gradient(90deg, #25F4EE 0%, #F122C8 100%); color: white; padding: 2rem; border-radius: 1rem; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .custom-select-wrapper { position: relative; }
+        #terms-modal { transition: opacity 0.3s ease-in-out; }
+        #terms-modal.hidden { opacity: 0; pointer-events: none; }
+        .page { display: none; }
+        .page.active { display: flex; flex-direction: column; }
+        .feature-item { display: flex; align-items: center; margin-bottom: 1rem; }
+        .feature-icon { background: #f0fdfa; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; margin-right: 1rem; }
+        .video-container { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; }
+        .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+        .payment-container { position: relative; width: 100%; height: 600px; border: none; border-radius: 1rem; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .payment-container iframe { width: 100%; height: 100%; border: none; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <!-- Página Inicial -->
+    <div id="index-page" class="page active max-w-md mx-auto min-h-screen flex flex-col p-4">
+        <header class="w-full flex justify-between items-center py-4">
+            <img src="https://upload.wikimedia.org/wikipedia/en/a/a9/TikTok_logo.svg" alt="TikTok Logo" class="h-8">
+            <div class="security-badge">
+                <i data-lucide="shield-check" class="w-5 h-5 text-green-600"></i>
+                <span class="text-sm font-medium text-gray-600">Site Seguro</span>
+            </div>
+        </header>
+
+        <main class="flex-grow flex flex-col items-center justify-center text-center px-4">
+            <div class="w-full">
+                <h1 class="text-2xl md:text-3xl font-bold mb-2">Participe da Pesquisa de Experiência do TikTok</h1>
+                <p class="text-gray-600 mb-8">Sua opinião é muito importante para nós. Responda e ganhe recompensas!</p>
+
+                <div class="w-full space-y-4">
+                    <input type="email" id="email-input" placeholder="Digite seu melhor e-mail" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400 transition-shadow">
+                    <button id="start-quiz-btn" class="w-full primary-btn">
+                        COMEÇAR PESQUISA
+                    </button>
+                </div>
+                
+                <p id="email-error" class="text-red-500 text-sm mt-2 hidden">Por favor, insira um e-mail válido.</p>
+            </div>
+        </main>
+        
+        <footer class="w-full text-center py-4">
+            <p class="text-xs text-gray-400">&copy; 2025 Universo Digital Entretenimento. Todos os direitos reservados.</p>
+        </footer>
+    </div>
+
+    <!-- Página do Quiz -->
+    <div id="quiz-page" class="page max-w-md mx-auto min-h-screen flex flex-col p-4">
+        <div id="reward-popup" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+            <div class="reward-content">
+                <div class="text-center text-white">
+                    <p class="font-semibold text-lg">Você ganhou</p>
+                    <p id="reward-amount" class="font-bold text-4xl my-2"></p>
+                    <p class="text-sm">por responder esta pergunta!</p>
+                </div>
+            </div>
+        </div>
+        
+        <header class="w-full flex justify-between items-center py-4">
+            <img src="https://upload.wikimedia.org/wikipedia/en/a/a9/TikTok_logo.svg" alt="TikTok Logo" class="h-8">
+            <div class="security-badge">
+                <i data-lucide="shield-check" class="w-5 h-5 text-green-600"></i>
+                <span class="text-sm font-medium text-gray-600">Site Seguro</span>
+            </div>
+        </header>
+
+        <main class="flex-grow flex flex-col items-center justify-center w-full">
+            <div id="total-earned-container" class="w-full bg-white p-4 rounded-xl shadow-md mb-6 text-center">
+                <p class="text-gray-500 font-medium">Total Acumulado</p>
+                <p id="total-earned" class="text-4xl font-bold text-gray-800">R$ 0,00</p>
+            </div>
+
+            <div id="quiz-container" class="w-full bg-white p-6 rounded-xl shadow-lg">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-lg font-semibold">Pergunta <span id="question-number">1</span>/7</h2>
+                    <div class="progress-bar">
+                        <div id="progress-bar-inner" class="progress-bar-inner"></div>
+                    </div>
+                </div>
+                <p id="question-text" class="text-base font-medium mb-6"></p>
+                <div id="options-container" class="space-y-3">
+                    <!-- Options will be injected by JS -->
+                </div>
+            </div>
+
+            <button id="next-question-btn" class="w-full primary-btn mt-6 hidden">
+                Próxima Pergunta
+            </button>
+        </main>
+        
+        <footer class="w-full text-center py-4">
+            <p class="text-xs text-gray-400">&copy; 2025 Universo Digital Entretenimento. Todos os direitos reservados.</p>
+        </footer>
+    </div>
+
+    <!-- Página de Dados -->
+    <div id="dados-page" class="page max-w-md mx-auto min-h-screen flex flex-col p-4">
+        <div id="terms-modal" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4 hidden">
+            <div class="bg-white rounded-lg max-w-lg w-full max-h-[80vh] flex flex-col">
+                <div class="p-4 border-b flex justify-between items-center">
+                    <h2 class="text-xl font-bold">Termos de Uso</h2>
+                    <button id="close-terms-btn"><i data-lucide="x" class="w-6 h-6"></i></button>
+                </div>
+                <div id="terms-content" class="p-6 overflow-y-auto text-sm text-gray-600/80">
+                    <!-- Terms text will be loaded here -->
+                </div>
+            </div>
+        </div>
+        
+        <header class="w-full flex justify-between items-center py-4">
+            <img src="https://upload.wikimedia.org/wikipedia/en/a/a9/TikTok_logo.svg" alt="TikTok Logo" class="h-8">
+            <div class="security-badge">
+                <i data-lucide="shield-check" class="w-5 h-5 text-green-600"></i>
+                <span class="text-sm font-medium text-gray-600">Site Seguro</span>
+            </div>
+        </header>
+
+        <main class="flex-grow flex flex-col items-center justify-center w-full">
+            <div class="text-center mb-6">
+                <h1 class="text-2xl md:text-3xl font-bold">Último Passo!</h1>
+                <p class="text-gray-600">Preencha seus dados para receber o PIX de <span class="font-bold">R$450,00</span>.</p>
+            </div>
+
+            <div class="w-full bg-white p-6 rounded-xl shadow-lg space-y-4">
+                <div>
+                    <label for="full-name" class="font-medium text-sm text-gray-700">Nome Completo</label>
+                    <input type="text" id="full-name" placeholder="Seu nome completo" class="w-full mt-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400">
+                </div>
+                
+                <div>
+                    <label for="pix-key-type" class="font-medium text-sm text-gray-700">Tipo de Chave PIX</label>
+                    <div class="custom-select-wrapper mt-1">
+                        <select id="pix-key-type" class="w-full px-4 py-3 border border-gray-300 rounded-lg appearance-none bg-white focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400">
+                            <option value="" disabled selected>Selecione o tipo de chave</option>
+                            <option value="cpf">CPF</option>
+                            <option value="email">E-mail</option>
+                            <option value="celular">Celular</option>
+                            <option value="aleatoria">Chave Aleatória</option>
+                        </select>
+                        <i data-lucide="chevron-down" class="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none"></i>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="pix-key" class="font-medium text-sm text-gray-700">Chave PIX</label>
+                    <input type="text" id="pix-key" placeholder="Digite sua chave PIX" class="w-full mt-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400">
+                    <p id="pix-error" class="text-red-500 text-sm mt-1 hidden"></p>
+                </div>
+
+                <button id="submit-data-btn" class="w-full primary-btn" disabled>
+                    AVANÇAR
+                </button>
+            </div>
+        </main>
+        
+        <footer class="w-full text-center py-4 mt-8">
+            <div class="flex justify-center items-center space-x-4 text-gray-500">
+                <div class="flex items-center space-x-1">
+                    <i data-lucide="lock" class="w-4 h-4"></i>
+                    <span class="text-xs">Site Seguro</span>
+                </div>
+                <span class="text-gray-300">|</span>
+                <button id="open-terms-btn" class="text-xs hover:underline">Termos de Uso</button>
+            </div>
+            <p class="text-xs text-gray-400 mt-2">&copy; 2025 Universo Digital Entretenimento. Todos os direitos reservados.</p>
+        </footer>
+    </div>
+
+    <!-- Página de Taxa -->
+    <div id="taxa-page" class="page max-w-md mx-auto min-h-screen flex flex-col p-4">
+        <header class="w-full flex justify-between items-center py-4">
+            <img src="https://upload.wikimedia.org/wikipedia/en/a/a9/TikTok_logo.svg" alt="TikTok Logo" class="h-8">
+            <div class="security-badge">
+                <i data-lucide="shield-check" class="w-5 h-5 text-green-600"></i>
+                <span class="text-sm font-medium text-gray-600">Site Seguro</span>
+            </div>
+        </header>
+
+        <main class="flex-grow flex flex-col items-center justify-center text-center px-4">
+            <div class="w-full bg-white p-6 rounded-xl shadow-lg">
+                <div class="flex justify-center mb-4">
+                    <div class="bg-green-100 p-3 rounded-full">
+                        <i data-lucide="check" class="w-10 h-10 text-green-600"></i>
+                    </div>
+                </div>
+                <h1 class="text-xl font-bold mb-2">Taxa de Processamento</h1>
+                
+                <div class="text-left space-y-4 my-6">
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i data-lucide="shield" class="w-5 h-5 text-green-600"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold">Seguindo as diretrizes do Sistema de Pagamentos Brasileiro</h3>
+                            <p class="text-sm text-gray-600">Solicitamos uma confirmação de identidade de R$ 18,00 para garantir a autenticidade dos participantes.</p>
+                            <p class="text-sm text-gray-600 mt-1">O dinheiro será totalmente reembolsado entre 1 a 5 minutos junto ao saldo acumulado.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i data-lucide="credit-card" class="w-5 h-5 text-blue-600"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold">Taxa obrigatória</h3>
+                            <p class="text-sm text-gray-600">A obrigatório para realizar o saque dos seus ganhos.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i data-lucide="rotate-ccw" class="w-5 h-5 text-purple-600"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold">Valor reembolsável</h3>
+                            <p class="text-sm text-gray-600">Você recebe os R$ 18,00 de volta após finalizar.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i data-lucide="lock" class="w-5 h-5 text-red-600"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold">Garantia de segurança</h3>
+                            <p class="text-sm text-gray-600">Seu pagamento é seguro e protegido por Instituição de Pagamento autorizada.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <button id="go-to-video-btn" class="w-full primary-btn mt-4">
+                    REALIZAR SAQUE
+                </button>
+            </div>
+        </main>
+        
+        <footer class="w-full text-center py-4">
+            <p class="text-xs text-gray-400">&copy; 2025 Universo Digital Entretenimento. Todos os direitos reservados.</p>
+        </footer>
+    </div>
+
+    <!-- Página de Vídeo -->
+    <div id="video-page" class="page max-w-md mx-auto min-h-screen flex flex-col p-4">
+        <header class="w-full flex justify-between items-center py-4">
+            <img src="https://upload.wikimedia.org/wikipedia/en/a/a9/TikTok_logo.svg" alt="TikTok Logo" class="h-8">
+            <div class="security-badge">
+                <i data-lucide="shield-check" class="w-5 h-5 text-green-600"></i>
+                <span class="text-sm font-medium text-gray-600">Site Seguro</span>
+            </div>
+        </header>
+
+        <main class="flex-grow flex flex-col items-center justify-center text-center px-4">
+            <h1 class="text-2xl font-bold mb-2">Assista o vídeo abaixo para Desbloquear seu Saldo!</h1>
+            <p class="text-gray-600 mb-6">Siga o passo a passo para liberar o seu saldo de <span class="font-bold">R$450,00</span>.</p>
+
+            <div class="w-full rounded-xl shadow-lg overflow-hidden border-4 border-white mb-6">
+                <!-- Vídeo do Vimeo incorporado -->
+                <div class="video-container">
+                    <iframe src="https://player.vimeo.com/video/1097000892?loop=1&controls=1" 
+                            frameborder="0" 
+                            allow="autoplay; fullscreen; picture-in-picture" 
+                            allowfullscreen>
+                    </iframe>
+                </div>
+            </div>
+
+            <button id="go-to-checkout-btn" class="w-full primary-btn">
+                <i data-lucide="unlock" class="w-5 h-5 mr-2"></i>
+                DESBLOQUEAR SALDO AGORA
+            </button>
+        </main>
+        
+        <footer class="w-full text-center py-4">
+            <p class="text-xs text-gray-400">&copy; 2025 Universo Digital Entretenimento. Todos os direitos reservados.</p>
+        </footer>
+    </div>
+
+    <!-- Página de Checkout -->
+    <div id="checkout-page" class="page max-w-md mx-auto min-h-screen flex flex-col p-4">
+        <header class="w-full flex justify-between items-center py-4">
+            <img src="https://upload.wikimedia.org/wikipedia/en/a/a9/TikTok_logo.svg" alt="TikTok Logo" class="h-8">
+            <div class="security-badge">
+                <i data-lucide="shield-check" class="w-5 h-5 text-green-600"></i>
+                <span class="text-sm font-medium text-gray-600">Site Seguro</span>
+            </div>
+        </header>
+
+        <main class="flex-grow flex flex-col items-center justify-center w-full">
+            <div class="w-full bg-white p-6 rounded-xl shadow-lg mb-6">
+                <h1 class="text-xl font-bold mb-1">Identificação da Compra</h1>
+                <p class="text-gray-500 text-sm mb-4">Preencha seus dados para continuar</p>
+                <div class="space-y-4">
+                    <div>
+                        <label for="checkout-name" class="font-medium text-sm text-gray-700">Nome completo</label>
+                        <input type="text" id="checkout-name" placeholder="Seu nome" class="w-full mt-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400">
+                    </div>
+                    <div>
+                        <label for="checkout-email" class="font-medium text-sm text-gray-700">E-mail</label>
+                        <input type="email" id="checkout-email" placeholder="seu@email.com" class="w-full mt-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400">
+                    </div>
+                    <div>
+                        <label for="checkout-phone" class="font-medium text-sm text-gray-700">Celular</label>
+                        <input type="tel" id="checkout-phone" placeholder="(XX) XXXXX-XXXX" class="w-full mt-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400">
+                    </div>
+                </div>
+            </div>
+
+            <div class="w-full bg-white p-6 rounded-xl shadow-lg mb-6">
+                <h2 class="font-bold mb-4">Elas confiaram na gente</h2>
+                <div class="space-y-4">
+                    <div class="flex items-start space-x-3">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-r from-cyan-400 to-pink-500 flex items-center justify-center text-white font-bold">AC</div>
+                        <div>
+                            <p class="font-semibold text-sm">Ana Carolina</p>
+                            <p class="text-xs text-gray-500">"Pensei que era mentira, mas o dinheiro caiu na hora! Muito bom!"</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-r from-purple-400 to-yellow-500 flex items-center justify-center text-white font-bold">BS</div>
+                        <div>
+                            <p class="font-semibold text-sm">Beatriz Silva</p>
+                            <p class="text-xs text-gray-500">"Consegui pagar a taxa e recebi o valor total certinho, recomendo."</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-r from-green-400 to-blue-500 flex items-center justify-center text-white font-bold">CS</div>
+                        <div>
+                            <p class="font-semibold text-sm">Camila Santos</p>
+                            <p class="text-xs text-gray-500">"Não acreditava que ia funcionar, mas em 3 minutos o PIX caiu na conta!"</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-r from-red-400 to-orange-500 flex items-center justify-center text-white font-bold">DO</div>
+                        <div>
+                            <p class="font-semibold text-sm">Daniela Oliveira</p>
+                            <p class="text-xs text-gray-500">"Fiz tudo pelo celular e foi super fácil, já indiquei para minhas amigas!"</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button id="go-to-payment-btn" class="w-full primary-btn" disabled>
+                CONTINUAR PARA O PAGAMENTO
+            </button>
+        </main>
+        
+        <footer class="w-full text-center py-4">
+            <p class="text-xs text-gray-400">&copy; 2025 Universo Digital Entretenimento. Todos os direitos reservados.</p>
+        </footer>
+    </div>
+
+    <!-- Página de Pagamento -->
+    <div id="pagamento-page" class="page max-w-md mx-auto min-h-screen flex flex-col p-4">
+        <header class="w-full flex justify-between items-center py-4">
+            <img src="https://upload.wikimedia.org/wikipedia/en/a/a9/TikTok_logo.svg" alt="TikTok Logo" class="h-8">
+            <div class="security-badge">
+                <i data-lucide="shield-check" class="w-5 h-5 text-green-600"></i>
+                <span class="text-sm font-medium text-gray-600">Site Seguro</span>
+            </div>
+        </header>
+
+        <main class="flex-grow flex flex-col items-center justify-center w-full">
+            <div class="w-full bg-white p-6 rounded-xl shadow-lg">
+                <h1 class="text-xl font-bold mb-2">Finalize seu Pagamento</h1>
+                <p class="text-gray-500 text-sm mb-4">Complete o pagamento da taxa para liberar seu saldo de R$450,00</p>
+
+                <div class="payment-container mb-4">
+                    <iframe src="https://app.pushinpay.com.br/#/service/pay/A047B356-2F4F-4D7D-860F-31BB433406B3" 
+                            allow="payment *">
+                    </iframe>
+                </div>
+                
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+                    <div class="flex items-start">
+                        <i data-lucide="shield" class="w-5 h-5 text-blue-600 mt-0.5 mr-3"></i>
+                        <div>
+                            <p class="text-sm text-blue-800 font-medium">Pagamento 100% Seguro</p>
+                            <p class="text-xs text-blue-600">Seus dados estão protegidos pela PushinPay</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <p class="text-xs text-gray-400 text-center">Após o pagamento confirmado, seu saldo será liberado automaticamente em até 5 minutos.</p>
+            </div>
+        </main>
+        
+        <footer class="w-full text-center py-4">
+            <p class="text-xs text-gray-400">&copy; 2025 Universo Digital Entretenimento. Todos os direitos reservados.</p>
+        </footer>
+    </div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initApp();
+        });
+
+        // Função para mostrar uma página específica
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        // Função para animar valores numéricos
+        function animateValue(obj, start, end, duration) {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                const currentValue = Math.floor(start + progress * (end - start));
+                obj.innerHTML = `R$ ${currentValue.toFixed(2).replace('.', ',')}`;
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        function initApp() {
+            // Inicializar todas as páginas
+            initIndexPage();
+            initQuizPage();
+            initDadosPage();
+            initTaxaPage();
+            initVideoPage();
+            initCheckoutPage();
+            initPagamentoPage();
+            
+            // Mostrar a página inicial por padrão
+            showPage('index-page');
+        }
+
+        function initIndexPage() {
+            const startBtn = document.getElementById('start-quiz-btn');
+            const emailInput = document.getElementById('email-input');
+            const emailError = document.getElementById('email-error');
+
+            startBtn.addEventListener('click', () => {
+                const emailRegex = new RegExp('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+                if (emailRegex.test(emailInput.value)) {
+                    showPage('quiz-page');
+                } else {
+                    emailError.classList.remove('hidden');
+                    emailInput.classList.add('border-red-500');
+                }
+            });
+
+            emailInput.addEventListener('input', () => {
+                emailError.classList.add('hidden');
+                emailInput.classList.remove('border-red-500');
+            });
+        }
+
+        function initQuizPage() {
+            // Perguntas específicas para um quiz do TikTok
+            const questions = [
+                { 
+                    question: "Qual é o seu tipo de conteúdo favorito no TikTok?", 
+                    reward: 60.00,
+                    options: [
+                        "Dancinhas e desafios",
+                        "Dicas e tutoriais",
+                        "Humor e entretenimento",
+                        "Notícias e atualidades",
+                        "Beleza e moda"
+                    ]
+                },
+                { 
+                    question: "Com que frequência você usa o TikTok?", 
+                    reward: 60.00,
+                    options: [
+                        "Várias vezes ao dia",
+                        "Uma vez por dia",
+                        "Algumas vezes por semana",
+                        "Raramente",
+                        "Só quando alguém me envia um vídeo"
+                    ]
+                },
+                { 
+                    question: "Qual recurso do TikTok você mais utiliza?", 
+                    reward: 65.00,
+                    options: [
+                        "Para Você (Feed principal)",
+                        "Busca por hashtags",
+                        "Criar meus próprios vídeos",
+                        "Live streams",
+                        "Direct (mensagens)"
+                    ]
+                },
+                { 
+                    question: "Você já comprou algo após ver no TikTok?", 
+                    reward: 65.00,
+                    options: [
+                        "Sim, várias vezes",
+                        "Sim, uma ou duas vezes",
+                        "Já coloquei na lista de desejos",
+                        "Não, mas já fiquei tentado(a)",
+                        "Não, nunca comprei nada"
+                    ]
+                },
+                { 
+                    question: "Qual é a sua opinião sobre os anúncios no TikTok?", 
+                    reward: 65.00,
+                    options: [
+                        "São relevantes e interessantes",
+                        "Às vezes são úteis",
+                        "Não presto muita atenção",
+                        "Acho irritantes",
+                        "Uso adblock para não vê-los"
+                    ]
+                },
+                { 
+                    question: "Você já participou de algum desafio ou trend do TikTok?", 
+                    reward: 65.00,
+                    options: [
+                        "Sim, vários!",
+                        "Sim, um ou dois",
+                        "Já tentei, mas não postei",
+                        "Só assisto, não participo",
+                        "Não conheço esses desafios"
+                    ]
+                },
+                { 
+                    question: "O que mais poderia melhorar no TikTok?", 
+                    reward: 70.00,
+                    options: [
+                        "Mais controle sobre o algoritmo",
+                        "Menos anúncios",
+                        "Ferramentas de criação melhores",
+                        "Mais opções de privacidade",
+                        "Está ótimo como está"
+                    ]
+                }
+            ];
+
+            let currentQuestionIndex = 0;
+            let totalEarned = 0;
+
+            const questionNumberEl = document.getElementById('question-number');
+            const questionTextEl = document.getElementById('question-text');
+            const optionsContainerEl = document.getElementById('options-container');
+            const nextQuestionBtn = document.getElementById('next-question-btn');
+            const progressBarInner = document.getElementById('progress-bar-inner');
+            const totalEarnedEl = document.getElementById('total-earned');
+            const rewardPopup = document.getElementById('reward-popup');
+            const rewardAmountEl = document.getElementById('reward-amount');
+
+            function renderQuestion() {
+                if (currentQuestionIndex >= questions.length) return;
+
+                const question = questions[currentQuestionIndex];
+                questionNumberEl.textContent = currentQuestionIndex + 1;
+                questionTextEl.textContent = question.question;
+                optionsContainerEl.innerHTML = '';
+
+                question.options.forEach(option => {
+                    const button = document.createElement('button');
+                    button.className = 'option-btn';
+                    button.textContent = option;
+                    button.onclick = () => selectAnswer(button, question.reward);
+                    optionsContainerEl.appendChild(button);
+                });
+
+                progressBarInner.style.width = `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+                nextQuestionBtn.classList.add('hidden');
+            }
+
+            function selectAnswer(selectedButton, reward) {
+                document.querySelectorAll('.option-btn').forEach(btn => {
+                    btn.disabled = true;
+                    if (btn !== selectedButton) {
+                        btn.classList.remove('selected');
+                    }
+                });
+                selectedButton.classList.add('selected');
+
+                setTimeout(() => {
+                    // Animar o valor da recompensa de 0 até o valor final
+                    rewardAmountEl.textContent = 'R$ 0,00';
+                    rewardPopup.classList.remove('hidden');
+                    
+                    // Animar o valor da recompensa
+                    let currentValue = 0;
+                    const increment = reward / 20; // Dividir em 20 passos
+                    const interval = setInterval(() => {
+                        currentValue += increment;
+                        if (currentValue >= reward) {
+                            currentValue = reward;
+                            clearInterval(interval);
+                        }
+                        rewardAmountEl.textContent = `R$ ${currentValue.toFixed(2).replace('.', ',')}`;
+                    }, 50);
+
+                    setTimeout(() => {
+                        rewardPopup.classList.add('hidden');
+                        
+                        const newTotal = totalEarned + reward;
+                        animateValue(totalEarnedEl, totalEarned, newTotal, 500);
+                        totalEarned = newTotal;
+
+                        currentQuestionIndex++;
+                        if (currentQuestionIndex < questions.length) {
+                            nextQuestionBtn.classList.remove('hidden');
+                        } else {
+                            nextQuestionBtn.textContent = 'RECEBER RECOMPENSA';
+                            nextQuestionBtn.classList.remove('hidden');
+                            totalEarnedEl.parentElement.classList.add('animate-pulse');
+                        }
+                    }, 2000);
+                }, 500);
+            }
+
+            nextQuestionBtn.addEventListener('click', () => {
+                if (currentQuestionIndex >= questions.length) {
+                    showPage('dados-page');
+                } else {
+                    renderQuestion();
+                }
+            });
+
+            renderQuestion();
+        }
+
+        function initDadosPage() {
+            const fullNameInput = document.getElementById('full-name');
+            const pixKeyTypeSelect = document.getElementById('pix-key-type');
+            const pixKeyInput = document.getElementById('pix-key');
+            const pixError = document.getElementById('pix-error');
+            const submitBtn = document.getElementById('submit-data-btn');
+
+            const openTermsBtn = document.getElementById('open-terms-btn');
+            const closeTermsBtn = document.getElementById('close-terms-btn');
+            const termsModal = document.getElementById('terms-modal');
+            const termsContent = document.getElementById('terms-content');
+
+            const termsText = `
+                <h3 class="font-bold mb-2">Acordo Integral de Utilização e Termos de Serviço da Plataforma "Universo Digital Entretenimento"</h3>
+                <p class="mb-4">Estes Termos de Serviço ("Termos") regem seu acesso e uso dos serviços, incluindo nossos websites, e quaisquer informações, textos, links, gráficos, fotos, áudios, vídeos ou outros materiais ou arranjos de materiais enviados, baixados ou que apareçam nos Serviços (coletivamente referidos como "Conteúdo"). Ao usar os Serviços, você concorda em ficar vinculado por estes Termos.</p>
+                
+                <h4 class="font-semibold mb-2">1. Natureza do Serviço</h4>
+                <p class="mb-4">Este site tem caráter exclusivamente ilustrativo e educacional, simulando uma possível experiência de como o aplicativo TikTok poderia recompensar seus usuários por interações que tornem a plataforma mais imersiva, divertida e participativa.</p>
+                
+                <h4 class="font-semibold mb-2">2. Uso dos Serviços</h4>
+                <p class="mb-4">Você é responsável pelo uso dos Serviços e por qualquer Conteúdo que fornecer, incluindo a conformidade com as leis, regras e regulamentos aplicáveis. Você só deve nos fornecer Conteúdo que se sinta à vontade para compartilhar com outras pessoas.</p>
+                
+                <h4 class="font-semibold mb-2">3. Natureza do Conteúdo</h4>
+                <p class="mb-4">Todo o conteúdo aqui apresentado — incluindo textos, vídeos, imagens, valores exibidos e interações — tem propósito demonstrativo e fictício, sem qualquer validade econômica real. Nenhum valor apresentado deve ser interpretado como promessa, oferta, investimento, ou forma de remuneração garantida.</p>
+                
+                <h4 class="font-semibold mb-2">4. Privacidade</h4>
+                <p class="mb-4">Nossa Política de Privacidade descreve como lidamos com as informações que você nos fornece ao usar nossos Serviços. Você entende que, através do seu uso dos Serviços, você consente com a coleta e uso (conforme estabelecido na Política de Privacidade) dessas informações.</p>
+                
+                <h4 class="font-semibold mb-2">5. Contribuições Voluntárias</h4>
+                <p class="mb-4">Qualquer pagamento, doação ou valor efetuado pelo usuário neste site é considerado ato de livre e espontânea vontade, sem expectativa de retorno financeiro, bonificação ou contrapartida. Ao realizar qualquer transação, o usuário declara estar ciente de que se trata de uma simulação, e concorda que não há obrigação de reembolso nem garantia de recebimento de valores.</p>
+                
+                <h4 class="font-semibold mb-2">6. Conteúdo nos Serviços</h4>
+                <p class="mb-4">Qualquer uso ou dependência de qualquer Conteúdo ou materiais postados através dos Serviços ou obtidos por você através dos Serviços é por sua conta e risco. Não endossamos, apoiamos, representamos ou garantimos a completude, veracidade, precisão ou confiabilidade de qualquer Conteúdo ou comunicações postadas através dos Serviços nem endossamos quaisquer opiniões expressas através dos Serviços.</p>
+                
+                <h4 class="font-semibold mb-2">7. Consentimento de Uso</h4>
+                <p class="mb-4">Ao acessar este site e clicar em "Aceito os Termos" ou ação equivalente, o usuário declara que: Compreende que se trata de uma simulação ilustrativa; Concorda com todos os itens deste termo; Está ciente de que nenhum saldo ou valor tem validade real; Reconhece que o site não coleta dados pessoais sensíveis, senão para fins de simulação ou estatística anônima; Está utilizando a plataforma de forma responsável e consciente.</p>
+                
+                <h4 class="font-semibold mb-2">8. Direitos e Marcas</h4>
+                <p class="mb-4">O nome TikTok, seu logotipo e demais elementos visuais são marcas registradas da ByteDance Ltd. e são utilizados aqui apenas de forma ilustrativa, sem intenção de violar direitos autorais, de imagem ou propriedade intelectual. Não há qualquer relação oficial, parceria, vínculo comercial ou representação do aplicativo TikTok, de sua empresa controladora ByteDance Ltd., ou de quaisquer de suas marcas associadas.</p>
+                
+                <h4 class="font-semibold mb-2">9. Limitação de Responsabilidade</h4>
+                <p class="mb-4">Os desenvolvedores e responsáveis por este site não se responsabilizam por: Interpretações equivocadas sobre o propósito do conteúdo; Qualquer expectativa de ganho financeiro; Danos diretos ou indiretos decorrentes do uso ou da má interpretação das informações contidas.</p>
+                
+                <h4 class="font-semibold mb-2">10. Disposições Gerais</h4>
+                <p class="mb-4">Estes Termos constituem o acordo integral entre você e a plataforma em relação ao uso dos Serviços. Se qualquer disposição destes Termos for considerada inválida ou inexequível, as demais disposições permanecerão em pleno vigor e efeito.</p>
+            `;
+            termsContent.innerHTML = termsText;
+
+            openTermsBtn.addEventListener('click', () => termsModal.classList.remove('hidden'));
+            closeTermsBtn.addEventListener('click', () => termsModal.classList.add('hidden'));
+            
+            function validateInputs() {
+                const nameValid = fullNameInput.value.trim().length > 2;
+                const type = pixKeyTypeSelect.value;
+                const key = pixKeyInput.value.trim();
+                let keyValid = false;
+                pixError.classList.add('hidden');
+
+                if (type === 'cpf') {
+                    const cpfRegex = new RegExp('^\\d{11}$');
+                    keyValid = cpfRegex.test(key.replace(/\D/g, ''));
+                    if (key.length > 0 && !keyValid) pixError.textContent = 'CPF deve conter 11 dígitos.';
+                } else if (type === 'celular') {
+                    const phoneRegex = new RegExp('^\\d{10,11}$');
+                    keyValid = phoneRegex.test(key.replace(/\D/g, ''));
+                    if (key.length > 0 && !keyValid) pixError.textContent = 'Celular deve conter 10 ou 11 dígitos (incluindo DDD).';
+                } else if (type === 'email') {
+                    const emailRegex = new RegExp('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+                    keyValid = emailRegex.test(key);
+                    if (key.length > 0 && !keyValid) pixError.textContent = 'Formato de e-mail inválido.';
+                } else if (type === 'aleatoria') {
+                    keyValid = key.length > 10; 
+                    if (key.length > 0 && !keyValid) pixError.textContent = 'Chave aleatória inválida.';
+                }
+                
+                if (key.length > 0 && type !== '' && !keyValid) {
+                    pixError.classList.remove('hidden');
+                } else if (key.length === 0 && type !== '') {
+                    keyValid = false;
+                } else if (type === '') {
+                    keyValid = false;
+                }
+                
+                submitBtn.disabled = !(nameValid && keyValid);
+            }
+
+            pixKeyTypeSelect.addEventListener('change', () => {
+                pixKeyInput.value = '';
+                pixKeyInput.placeholder = `Digite seu ${pixKeyTypeSelect.options[pixKeyTypeSelect.selectedIndex].text}`;
+                validateInputs();
+            });
+            fullNameInput.addEventListener('input', validateInputs);
+            pixKeyInput.addEventListener('input', validateInputs);
+
+            submitBtn.addEventListener('click', () => {
+                if (!submitBtn.disabled) {
+                    showPage('taxa-page');
+                }
+            });
+        }
+
+        function initTaxaPage() {
+            document.getElementById('go-to-video-btn').addEventListener('click', () => {
+                showPage('video-page');
+            });
+        }
+
+        function initVideoPage() {
+            document.getElementById('go-to-checkout-btn').addEventListener('click', () => {
+                showPage('checkout-page');
+            });
+        }
+
+        function initCheckoutPage() {
+            const nameInput = document.getElementById('checkout-name');
+            const emailInput = document.getElementById('checkout-email');
+            const phoneInput = document.getElementById('checkout-phone');
+            const paymentBtn = document.getElementById('go-to-payment-btn');
+
+            function validateCheckout() {
+                const nameValid = nameInput.value.trim().length > 2;
+                const emailRegex = new RegExp('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+                const emailValid = emailRegex.test(emailInput.value);
+                const phoneRegex = new RegExp('^\\d{10,11}$');
+                const phoneValid = phoneRegex.test(phoneInput.value.replace(/\D/g,''));
+
+                paymentBtn.disabled = !(nameValid && emailValid && phoneValid);
+            }
+            
+            [nameInput, emailInput, phoneInput].forEach(input => {
+                input.addEventListener('input', validateCheckout);
+            });
+
+            paymentBtn.addEventListener('click', () => {
+                if (!paymentBtn.disabled) {
+                    showPage('pagamento-page');
+                }
+            });
+        }
+
+        function initPagamentoPage() {
+            // A página de pagamento já está configurada com o iframe do PushinPay
+            // Não é necessário código adicional aqui
+        }
+    </script>
+</body>
+</html>
